@@ -19,7 +19,8 @@ public class RandevuOlusturViewModel
 
     [Required]
     [Display(Name = "Tarih ve saat")]
-    public DateTime Baslangic { get; set; } = DateTime.Now.AddHours(1);
+    public DateTime Baslangic { get; set; } = new DateTime(
+        DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, DateTime.Now.Hour, 0, 0).AddHours(1);
 
     public SelectList? Hayvanlar { get; set; }
     public SelectList? Hizmetler { get; set; }

@@ -1,32 +1,47 @@
 @model RandevuOlusturViewModel
 @{
     ViewData["Title"] = "Randevu al";
+    var hayvanYok = ViewBag.HayvanYok as bool? ?? false;
 }
 <div class="card kart p-4">
     <h1 class="h4">Randevu al</h1>
+    @if (hayvanYok)
+    {
+        <div class="alert alert-warning">
+            Randevu oluşturmak için önce bir evcil hayvan eklemelisiniz.
+            <a class="alert-link" asp-controller="Hayvanlar" asp-action="Ekle">Hayvan ekle</a>
+        </div>
+    }
     <form asp-action="Olustur" method="post" id="randevuForm">
         <div asp-validation-summary="All" class="text-danger"></div>
         <div class="row g-3">
             <div class="col-md-4">
                 <label asp-for="EvcilHayvanId" class="form-label"></label>
                 <select asp-for="EvcilHayvanId" asp-items="Model.Hayvanlar" class="form-select"></select>
+                <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
             </div>
             <div class="col-md-4">
                 <label asp-for="HizmetId" class="form-label"></label>
                 <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select" id="hizmetId"></select>
+                <span asp-validation-for="HizmetId" class="text-danger"></span>
             </div>
             <div class="col-md-4">
                 <label asp-for="VeterinerId" class="form-label"></label>
-                <select asp-for="VeterinerId" asp-items="Model.Veterinerler" class="form-select" id="veterinerId"></select>
+                <select asp-for="VeterinerId" asp-items="Model.Veterinerler" class="form-select" id="veterinerId">
+                    <option value="">-- Tüm uygun hekimler --</option>
+                </select>
+                <span asp-validation-for="VeterinerId" class="text-danger"></span>
             </div>
             <div class="col-md-4">
                 <label asp-for="Baslangic" class="form-label"></label>
-                <input asp-for="Baslangic" class="form-control" type="datetime-local" id="baslangic" />
+                <input asp-for="Baslangic" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" type="datetime-local" id="baslangic" />
+                <span asp-validation-for="Baslangic" class="text-danger"></span>
             </div>
         </div>
         <button type="button" class="btn btn-outline-success mt-3" id="slotBtn">Uygun saatleri göster</button>
-        <button class="btn btn-pati mt-3">Randevu oluştur</button>
-        <ul id="slotlar" class="mt-3"></ul>
+        <button class="btn btn-pati mt-3" disabled="@(hayvanYok ? "disabled" : null)">Randevu oluştur</button>
+        <a class="btn btn-link mt-3" asp-action="Index">İptal</a>
+        <div id="slotlar" class="mt-3 d-flex flex-wrap gap-2"></div>
     </form>
 </div>
 @section Scripts {
@@ -36,17 +51,31 @@
             var hizmetId = $("#hizmetId").val();
             var tarih = $("#baslangic").val();
             var vet = $("#veterinerId").val();
-            $.get("/Randevular/Slotlar", { hizmetId: hizmetId, tarih: tarih, veterinerId: vet }, function (data) {
-                var ul = $("#slotlar").empty();
-                if (!data.length) { ul.append("<li>Uygun slot yok.</li>"); return; }
+            var kutu = $("#slotlar").empty();
+            if (!hizmetId || !tarih) {
+                kutu.append("<span class='text-danger small'>Lütfen hizmet ve tarih seçin.</span>");
+                return;
+            }
+            $.get("/Randevular/Slotlar", { hizmetId: hizmetId, tarih: tarih, veterinerId: vet || null }, function (data) {
+                if (!data.length) {
+                    kutu.append("<span class='text-muted small'>Bu tarihte uygun slot yok.</span>");
+                    return;
+                }
                 data.forEach(function (s) {
-                    var li = $("<li class='mb-1'>").text(s.veterinerAdi + " · " + s.baslangic);
-                    li.on("click", function () {
-                        $("#baslangic").val(s.baslangic.replace(" ", "T").substring(0, 16));
+                    var basSaat = s.baslangic.substring(11, 16);
+                    var bitSaat = s.bitis.substring(11, 16);
+                    var btn = $("<button type='button' class='btn btn-sm btn-outline-success'></button>")
+                        .text(s.veterinerAdi + " · " + basSaat + "-" + bitSaat);
+                    btn.on("click", function () {
+                        $("#baslangic").val(s.baslangic.substring(0, 16));
                         $("#veterinerId").val(s.veterinerId);
+                        $("#slotlar button").removeClass("active");
+                        btn.addClass("active");
                     });
-                    ul.append(li);
+                    kutu.append(btn);
                 });
+            }).fail(function () {
+                kutu.append("<span class='text-danger small'>Slotlar yüklenemedi.</span>");
             });
         });
     </script>

@@ -85,8 +85,13 @@ public class RandevularController : Controller
         var hayvanlar = await _hayvanlar.ListeleAsync(User.IdAl());
         var hizmetler = await _hizmetler.ListeleAsync();
         var hekimler = await _veterinerler.ListeleAsync();
+        ViewBag.HayvanYok = hayvanlar.Count == 0;
         model.Hayvanlar = new SelectList(hayvanlar, "Id", "Ad", model.EvcilHayvanId);
-        model.Hizmetler = new SelectList(hizmetler, "Id", "Ad", model.HizmetId);
+        model.Hizmetler = new SelectList(hizmetler.Select(h => new
+        {
+            h.Id,
+            Ad = $"{h.Ad} ({h.SureDakika} dk · {h.Ucret:N0} ₺)"
+        }), "Id", "Ad", model.HizmetId);
         model.Veterinerler = new SelectList(hekimler, "Id", "AdSoyad", model.VeterinerId);
         return model;
     }

@@ -29,7 +29,10 @@ public class RandevularController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Onayla(int id)
     {
-        await _randevular.DurumDegistirAsync(id, User.IdAl(), true, RandevuDurumu.Onaylandi);
+        var sonuc = await _randevular.DurumDegistirAsync(id, User.IdAl(), true, RandevuDurumu.Onaylandi);
+        if (!sonuc.Basarili && sonuc.Mesaj.Contains("bulunamadı"))
+            return NotFound();
+        TempData["Mesaj"] = sonuc.Mesaj;
         return RedirectToAction(nameof(Index));
     }
 
@@ -37,7 +40,10 @@ public class RandevularController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Reddet(int id)
     {
-        await _randevular.DurumDegistirAsync(id, User.IdAl(), true, RandevuDurumu.Reddedildi);
+        var sonuc = await _randevular.DurumDegistirAsync(id, User.IdAl(), true, RandevuDurumu.Reddedildi);
+        if (!sonuc.Basarili && sonuc.Mesaj.Contains("bulunamadı"))
+            return NotFound();
+        TempData["Mesaj"] = sonuc.Mesaj;
         return RedirectToAction(nameof(Index));
     }
 }

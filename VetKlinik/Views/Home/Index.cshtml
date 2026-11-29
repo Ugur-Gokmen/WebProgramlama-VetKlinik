@@ -1,4 +1,4 @@
-﻿@model dynamic
+@model dynamic
 @{
     ViewData["Title"] = "Ana sayfa";
     var hizmetler = ViewBag.Hizmetler as IEnumerable<Hizmet> ?? Enumerable.Empty<Hizmet>();
@@ -12,6 +12,10 @@
     {
         <a class="btn btn-light" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
         <a class="btn btn-outline-light" asp-controller="Hesap" asp-action="Giris">Giriş yap</a>
+    }
+    else if (User.IsInRole("Veteriner") && !User.IsInRole("Admin"))
+    {
+        <a class="btn btn-light" asp-controller="VeterinerPanel" asp-action="Index">Hekim paneli</a>
     }
     else
     {
