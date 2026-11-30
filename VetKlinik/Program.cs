@@ -31,6 +31,26 @@ builder.Services.ConfigureApplicationCookie(secenek =>
 {
     secenek.LoginPath = "/Hesap/Giris";
     secenek.AccessDeniedPath = "/Hesap/ErisimYok";
+    secenek.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    secenek.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 builder.Services.AddAuthentication()
@@ -115,7 +135,9 @@ else
     app.UseSwaggerUI();
 }
 
-app.UseStatusCodePagesWithReExecute("/Hata/Kod", "?kod={0}");
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/mcp"),
+    kol => kol.UseStatusCodePagesWithReExecute("/Hata/Kod", "?kod={0}"));
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();

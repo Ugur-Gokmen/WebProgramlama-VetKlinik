@@ -150,6 +150,7 @@ public class RandevuServisi
         return await _db.Veterinerler
             .Include(v => v.Klinik)
             .Include(v => v.Uzmanliklar).ThenInclude(u => u.Uzmanlik)
+            .Include(v => v.Hizmetler).ThenInclude(h => h.Hizmet)
             .Where(v => idler.Contains(v.Id))
             .ToListAsync();
     }

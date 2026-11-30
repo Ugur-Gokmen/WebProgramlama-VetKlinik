@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Auth;
 using VetKlinik.Dtos;
@@ -23,6 +22,9 @@ public class HayvanlarApiController : ControllerBase
     }
 
     [HttpGet("{id:int}/asi-gecmisi")]
+    [ProducesResponseType(typeof(AsiTakvimDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AsiTakvimDto>> AsiGecmisi(int id)
     {
         var sahipId = User.IdAl();
