@@ -114,13 +114,37 @@ Uygulama açılışta otomatik olarak migration ve başlangıç verilerini (roll
 
 ## MCP Sunucusu ve Araçları
 
-> *(M7 / M9 aşamasında MCP Inspector test adımlarıyla detaylandırılacaktır.)*
+Uygulama `ModelContextProtocol.AspNetCore` kullanarak **`/mcp`** uç noktasında HTTP transport üzerinden MCP sunucusu sunar. Uç nokta `RequireAuthorization()` ile korunur ve isteklerde `Authorization: Bearer <API_ANAHTARI>` başlığı bekler. Tüm araçlar `Services/` katmanını kullanır ve yalnızca çağıran kullanıcının kendi verilerine erişir.
 
-- `hizmetleri_listele`
-- `evcil_hayvanlarim`
-- `uygun_saatler(hizmetId, tarih)`
-- `asi_takvimi(hayvanAdi)`
-- `randevu_olustur(hayvanAdi, hizmetId, hekimId, baslangic)`
+| Araç | Tür | Parametreler | Açıklama |
+|---|---|---|---|
+| `hizmetleri_listele` | Okuma | - | Kliniğin sunduğu hizmetleri id, süre ve ücretle listeler |
+| `evcil_hayvanlarim` | Okuma | - | Çağıran kullanıcının kayıtlı evcil hayvanlarını listeler |
+| `uygun_saatler` | Okuma | `hizmetId`, `tarih` | Seçilen hizmet ve günde boş hekim/saat slotlarını döner |
+| `asi_takvimi` | Okuma | `hayvanAdi` | Geçmiş ve yaklaşan aşıları döner (aynı isimde birden fazla hayvan varsa seçenekleri listeler) |
+| `randevu_olustur` | **Yazma** | `hayvanAdi`, `hizmetId`, `hekimId`, `baslangic` | `Bekliyor` durumunda randevu oluşturur; çakışmada nedenini Türkçe açıklar |
+
+### MCP Inspector ile Test Adımları
+
+1. Uygulamayı başlatın:
+   ```bash
+   dotnet run --project VetKlinik
+   ```
+2. Tarayıcıdan `http://localhost:5052/Hesap/Giris` adresine gidip örnek üye (`uye@patiev.local` / `uye123`) veya kendi hesabınızla giriş yapın.
+3. Üst menüden **Profilim** (`/Profil`) sayfasına geçip **Anahtar üret** butonuna tıklayın ve üretilen API anahtarını kopyalayın.
+4. Yeni bir terminalde MCP Inspector'ı başlatın:
+   ```bash
+   npx @modelcontextprotocol/inspector
+   ```
+5. Inspector arayüzünde bağlantı ayarlarını yapın:
+   - **Transport Type:** `Streamable HTTP`
+   - **URL:** `http://localhost:5052/mcp`
+   - **Authentication / Custom Headers:** `Authorization` = `Bearer <URETILEN_API_ANAHTARI>`
+6. **Connect** butonuna basıp **Tools → List Tools** ile 5 aracın listelendiğini doğrulayın.
+7. Örnek araç çağrıları deneyin:
+   - `asi_takvimi` → `hayvanAdi`: `"Pamuk"`
+   - `uygun_saatler` → `hizmetId`: `1`, `tarih`: `"2026-12-02"`
+   - `randevu_olustur` → `hayvanAdi`: `"Pamuk"`, `hizmetId`: `1`, `hekimId`: `1`, `baslangic`: `"2026-12-02 10:00"`
 
 ---
 

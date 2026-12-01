@@ -113,7 +113,7 @@ builder.Services.AddMcpServer(o =>
     {
         o.ServerInfo = new() { Name = "pati-ev-klinik", Version = "1.0.0" };
     })
-    .WithHttpTransport(o => o.SessionMode = HttpServerSessionMode.Stateless)
+    .WithHttpTransport(o => o.SessionMode = HttpServerSessionMode.StatefulForInitializeClients)
     .WithTools<KlinikMcpAraclari>();
 
 var app = builder.Build();
