@@ -1,8 +1,10 @@
 @{
-    ViewData["Title"] = "Hata";
+    ViewData["Title"] = $"Hata {ViewBag.Kod}";
 }
-<div class="card kart p-4 text-center">
-    <h1>@ViewBag.Kod</h1>
-    <p>@ViewBag.Mesaj</p>
-    <a class="btn btn-pati" asp-controller="Home" asp-action="Index">Ana sayfa</a>
+<div class="card kart p-5 text-center col-md-6 mx-auto">
+    <h1 class="display-5 fw-semibold text-danger">@ViewBag.Kod</h1>
+    <p class="lead mb-4">@ViewBag.Mesaj</p>
+    <div>
+        <a class="btn btn-pati" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+    </div>
 </div>

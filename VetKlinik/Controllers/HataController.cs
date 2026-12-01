@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace VetKlinik.Controllers;
@@ -14,15 +15,24 @@ public class HataController : Controller
             404 => "Aradığınız sayfa veya kayıt bulunamadı.",
             403 => "Bu işlem için yetkiniz yok.",
             401 => "Bu sayfa için giriş yapmalısınız.",
-            _ => "Bir hata oluştu."
+            _ => "Beklenmeyen bir hata oluştu."
         };
         return View("Index");
     }
 
     public IActionResult Sunucu()
     {
+        Response.StatusCode = StatusCodes.Status500InternalServerError;
+        var ozellik = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+        if (ozellik?.Path is string yol &&
+            (yol.StartsWith("/api", StringComparison.OrdinalIgnoreCase) ||
+             yol.StartsWith("/mcp", StringComparison.OrdinalIgnoreCase)))
+        {
+            return Problem(title: "Sunucu hatası oluştu.", statusCode: StatusCodes.Status500InternalServerError);
+        }
+
         ViewBag.Kod = 500;
-        ViewBag.Mesaj = "Sunucu hatası oluştu.";
+        ViewBag.Mesaj = "Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyiniz.";
         return View("Index");
     }
 }

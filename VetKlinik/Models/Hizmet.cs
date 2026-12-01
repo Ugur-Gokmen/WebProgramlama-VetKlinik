@@ -12,15 +12,16 @@ public class Hizmet
     [ValidateNever]
     public Klinik Klinik { get; set; } = null!;
 
-    [Required, StringLength(80)]
+    [Required(ErrorMessage = "{0} alanı zorunludur.")]
+    [StringLength(80, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Hizmet adı")]
     public string Ad { get; set; } = "";
 
-    [Range(15, 240)]
+    [Range(15, 240, ErrorMessage = "{0} değeri {1} ile {2} arasında olmalıdır.")]
     [Display(Name = "Süre (dk)")]
     public int SureDakika { get; set; }
 
-    [Range(0, 100000)]
+    [Range(0, 100000, ErrorMessage = "{0} değeri {1} ile {2} arasında olmalıdır.")]
     [Column(TypeName = "decimal(10,2)")]
     [Display(Name = "Ücret (₺)")]
     public decimal Ucret { get; set; }

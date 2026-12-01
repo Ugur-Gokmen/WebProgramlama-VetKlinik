@@ -1,4 +1,9 @@
 @{
     ViewData["Title"] = "Yetkisiz";
 }
-<div class="alert alert-warning">Bu sayfaya erişim yetkiniz yok.</div>
+<div class="card kart p-4 col-md-6 mx-auto text-center">
+    <div class="alert alert-warning mb-3">Bu sayfaya veya işleme erişim yetkiniz yok.</div>
+    <div>
+        <a class="btn btn-pati" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+    </div>
+</div>

@@ -4,11 +4,13 @@ namespace VetKlinik.ViewModels;
 
 public class GirisViewModel
 {
-    [Required, EmailAddress]
+    [Required(ErrorMessage = "{0} alanı zorunludur.")]
+    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]
     [Display(Name = "E-posta")]
     public string Eposta { get; set; } = "";
 
-    [Required, DataType(DataType.Password)]
+    [Required(ErrorMessage = "{0} alanı zorunludur.")]
+    [DataType(DataType.Password)]
     [Display(Name = "Şifre")]
     public string Sifre { get; set; } = "";
 
