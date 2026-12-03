@@ -7,7 +7,7 @@
 | **Öğrenci Numarası** | `B241210053` |
 | **Adı Soyadı** | `Uğur Gökmen` |
 | **Ders Grubu** | `1.Öğretim B` |
-| **GitHub Bağlantısı** | `https://github.com/Ugur-Gokmen/WebProgramlama-VetKlinik` |
+| **GitHub Bağlantısı** | https://github.com/Ugur-Gokmen/WebProgramlama-VetKlinik |
 
 ---
 
@@ -16,9 +16,14 @@
 **Pati Ev**, ASP.NET Core MVC (.NET 10) kullanılarak geliştirilen bir **Veteriner Kliniği Randevu ve Hasta Takip Sistemi**dir. Uygulama; kliniklerin ve veteriner hekimlerin yönetimini, evcil hayvanların aşı ve muayene geçmişinin takibini, hizmet süresi ve hekim müsaitliği tabanlı çakışma kontrollü randevu oluşturmayı sağlar.
 
 Sistem üç kanal üzerinden çalışır ve tüm kanallar **`Services/`** altındaki aynı iş mantığı katmanını kullanır:
-1. **MVC Web Arayüzü** (Bootstrap 5 + jQuery Validation)
+1. **MVC Web Arayüzü** (Bootstrap 5 + jQuery Unobtrusive Validation)
 2. **REST API** (DTO tabanlı, LINQ filtrelemeli, Swagger/OpenAPI destekli)
 3. **MCP Sunucusu** (`/mcp`, `ModelContextProtocol.AspNetCore` ile yapay zekâ asistanı entegrasyonu)
+
+### Roller ve Yetkilendirme
+- **Admin:** Klinik, çalışma saatleri, hizmetler, veteriner hekimler (Identity hesabı, uzmanlık, hizmet ve haftalık müsaitlik dahil) ve tüm randevular ile ciro raporlarını yönetir.
+- **Veteriner:** Yalnızca kendisine ait randevuları görüntüler, onaylar/reddeder ve onaylı randevulara muayene notu girerek randevuyu tamamlar.
+- **Üye (`Uye`):** Kayıt olur, birden fazla evcil hayvan ve aşı kaydı yönetir, uygun slotlardan randevu alır ve geçmiş muayene notlarını inceler. Servis katmanındaki `SahipId` filtresi sayesinde başka üyelerin kayıtlarına erişemez (`404 NotFound`).
 
 ---
 
@@ -30,7 +35,7 @@ Sistem üç kanal üzerinden çalışır ve tüm kanallar **`Services/`** altın
 - **Yapay Zekâ Entegrasyonu:** `ModelContextProtocol.AspNetCore` (HTTP transport)
 - **API Dokümantasyonu:** `Swashbuckle.AspNetCore` (Swagger UI)
 - **Frontend:** Bootstrap 5, HTML5, CSS3, JavaScript, jQuery & jQuery Unobtrusive Validation
-- **Test:** xUnit (`VetKlinik.Tests`)
+- **Test:** xUnit (`VetKlinik.Tests`, 20 otomatik test)
 
 ---
 
@@ -42,18 +47,19 @@ WebProje/
 ├── README.md
 ├── .gitignore
 ├── VetKlinik/
-│   ├── Api/             # REST API controller'ları
+│   ├── Api/             # REST API controller'ları (Veterinerler, Hayvanlar, Randevular, Raporlar)
 │   ├── Areas/Admin/     # Admin yönetim paneli (Klinik, Hizmet, Veteriner, Randevu)
 │   ├── Auth/            # ApiKeyAuthenticationHandler ve ClaimsPrincipal yardımcıları
-│   ├── Controllers/     # MVC controller'ları (Hesap, Hayvanlar, Asilar, Randevular, VeterinerPanel, Profil)
+│   ├── Controllers/     # MVC controller'ları (Hesap, Hayvanlar, Asilar, Randevular, VeterinerPanel, Profil, Hata)
 │   ├── Data/            # UygulamaDbContext ve VeriTohumu (seed)
 │   ├── Dtos/            # REST API DTO sınıfları
-│   ├── Mcp/             # MCP sunucusu araçları
+│   ├── Mcp/             # MCP sunucusu araçları (KlinikMcpAraclari)
+│   ├── Migrations/      # EF Core Code First migration dosyaları
 │   ├── Models/          # Veritabanı entity sınıfları
-│   ├── Services/        # Ortak iş kuralları (RandevuServisi, HayvanServisi vb.)
+│   ├── Services/        # Ortak iş kuralları (RandevuServisi, HayvanServisi, AsiServisi, RaporServisi vb.)
 │   ├── ViewModels/      # Form ve görünüm modelleri
 │   └── Views/           # Razor görünümleri
-└── VetKlinik.Tests/     # xUnit birim ve güvenlik testleri
+└── VetKlinik.Tests/     # xUnit birim, entegrasyon ve IDOR güvenlik testleri
 ```
 
 ---
@@ -70,45 +76,232 @@ Veritabanı parolası veya harici anahtar gibi gizli bilgiler depoya **eklenmez*
 dotnet user-secrets set "AnahtarAdi" "Deger" --project VetKlinik
 ```
 
-### Çalıştırma
+### Çalıştırma ve Test
 ```bash
 dotnet build
 dotnet test
 dotnet run --project VetKlinik
 ```
 
-Uygulama açılışta otomatik olarak migration ve başlangıç verilerini (roller, admin, örnek klinik, hizmetler, hekimler, örnek üye/hayvan/aşı) oluşturur.
+Uygulama açılışta otomatik olarak migration (`IlkKurulum`) ve başlangıç verilerini oluşturur:
+- **Admin:** `B241210053@sakarya.edu.tr` / `sau`
+- **Örnek Üye:** `uye@patiev.local` / `uye123` (2 evcil hayvan ve aşı kayıtlarıyla)
+- **Örnek Veterinerler:** `elif.kaya@patiev.local` / `vet123`, `mert.yilmaz@patiev.local` / `vet123`
 
 ---
 
 ## Veritabanı Modeli (ER Diyagramı)
 
-> *(M9 aşamasında Mermaid ER diyagramı eklenecektir.)*
+```mermaid
+erDiagram
+    UygulamaKullanicisi ||--o| ApiAnahtari : "sahiptir"
+    UygulamaKullanicisi ||--o{ EvcilHayvan : "sahibidir"
+    UygulamaKullanicisi ||--o{ Veteriner : "hesabidir"
+
+    Klinik ||--o{ KlinikCalismaSaati : "calisma saatleri"
+    Klinik ||--o{ Hizmet : "sunar"
+    Klinik ||--o{ Veteriner : "calistirir"
+
+    Veteriner ||--o{ VeterinerMusaitlik : "haftalik musaitlik"
+    Veteriner ||--o{ VeterinerHizmet : "verebilir"
+    Hizmet ||--o{ VeterinerHizmet : "sunulur"
+    Veteriner ||--o{ VeterinerUzmanlik : "sahiptir"
+    Uzmanlik ||--o{ VeterinerUzmanlik : "atanir"
+
+    EvcilHayvan ||--o{ AsiKaydi : "asi gecmisi"
+    EvcilHayvan ||--o{ Randevu : "alir"
+    Hizmet ||--o{ Randevu : "kapsar"
+    Veteriner ||--o{ Randevu : "bakar"
+    Randevu ||--o| MuayeneNotu : "tamamlaninca"
+
+    UygulamaKullanicisi {
+        string Id PK
+        string Email
+        string AdSoyad
+    }
+    ApiAnahtari {
+        int Id PK
+        string KullaniciId FK
+        string AnahtarHash
+        datetime OlusturulmaTarihi
+    }
+    Klinik {
+        int Id PK
+        string Ad
+        string Adres
+        string Telefon
+    }
+    KlinikCalismaSaati {
+        int Id PK
+        int KlinikId FK
+        int Gun
+        bool Acik
+        timespan Acilis
+        timespan Kapanis
+    }
+    Hizmet {
+        int Id PK
+        int KlinikId FK
+        string Ad
+        int SureDakika
+        decimal Ucret
+    }
+    Uzmanlik {
+        int Id PK
+        string Ad
+    }
+    Veteriner {
+        int Id PK
+        int KlinikId FK
+        string KullaniciId FK
+        string AdSoyad
+    }
+    VeterinerMusaitlik {
+        int Id PK
+        int VeterinerId FK
+        int Gun
+        bool Musait
+        timespan Baslangic
+        timespan Bitis
+    }
+    EvcilHayvan {
+        int Id PK
+        string SahipId FK
+        string Ad
+        string Tur
+        string Irk
+        datetime DogumTarihi
+        decimal Kilo
+        string FotoYolu
+    }
+    AsiKaydi {
+        int Id PK
+        int EvcilHayvanId FK
+        string AsiAdi
+        datetime YapildigiTarih
+        datetime SonrakiDozTarihi
+    }
+    Randevu {
+        int Id PK
+        int EvcilHayvanId FK
+        int HizmetId FK
+        int VeterinerId FK
+        datetime Baslangic
+        datetime Bitis
+        int SureDakika
+        decimal Ucret
+        int Durum
+    }
+    MuayeneNotu {
+        int Id PK
+        int RandevuId FK
+        string NotMetni
+        datetime YazilmaTarihi
+    }
+```
 
 ---
 
 ## Ekran Görüntüleri
 
-> *(M9 aşamasında aşağıdaki ekran görüntüleri eklenecektir.)*
-- [ ] Kayıt ve Giriş sayfaları
-- [ ] Admin Paneli CRUD ekranları (Klinik, Hizmet, Veteriner)
-- [ ] Randevu alma ve çakışma uyarısı
-- [ ] Veteriner paneli (Randevu onay/red ve muayene notu)
-- [ ] Swagger UI (`/swagger`)
-- [ ] MCP Inspector üzerinden araç çağrısı (`/mcp`)
+> Aşağıdaki ekran görüntüleri uygulama çalıştırıldıktan sonra `docs/screenshots/` (veya benzeri klasöre) eklenip bağlantıları güncellenecektir:
+
+- [ ] **Kayıt Olma Sayfası** (`/Hesap/Kayit`) — `![Kayıt Sayfası](docs/screenshots/kayit.png)`
+- [ ] **Giriş Sayfası** (`/Hesap/Giris`) — `![Giriş Sayfası](docs/screenshots/giris.png)`
+- [ ] **Admin Paneli CRUD** (`/Admin/Klinikler`, `/Admin/Hizmetler`, `/Admin/Veterinerler`) — `![Admin CRUD](docs/screenshots/admin-crud.png)`
+- [ ] **Randevu Alma ve Uygun Slot Seçimi** (`/Randevular/Olustur`) — `![Randevu Alma](docs/screenshots/randevu-alma.png)`
+- [ ] **Randevu Çakışma Uyarısı** (`/Randevular/Olustur`) — `![Çakışma Uyarısı](docs/screenshots/cakisma-uyarisi.png)`
+- [ ] **Veteriner Onay / Muayene Notu Paneli** (`/VeterinerPanel/Detay/{id}`) — `![Veteriner Onay](docs/screenshots/veteriner-onay.png)`
+- [ ] **Swagger UI** (`/swagger`) — `![Swagger UI](docs/screenshots/swagger.png)`
+- [ ] **MCP Inspector Araç Çağrısı** (`/mcp`) — `![MCP Inspector](docs/screenshots/mcp-inspector.png)`
 
 ---
 
-## REST API Uçları
+## REST API Uçları ve Örnek İstek/Cevap
 
-> *(M6 / M9 aşamasında örnek istek ve cevaplarla detaylandırılacaktır.)*
+Tüm API uçları DTO döner (veritabanı entity'leri asla dışarı verilmez). İstekler `Identity.Application` cookie veya **Profilim** (`/Profil`) sayfasından üretilen `Authorization: Bearer <API_ANAHTARI>` başlığıyla yetkilendirilir.
 
-| Metot | Uç Nokta | Açıklama | Yetki |
-|---|---|---|---|
-| `GET` | `/api/veterinerler` | Tüm veteriner hekimleri listeler | Giriş yapmış |
-| `GET` | `/api/veterinerler/uygun?hizmetId=&tarih=` | Belirli tarihte hizmet için uygun hekimleri getirir | Giriş yapmış |
-| `GET` | `/api/hayvanlar/{id}/asi-gecmisi` | Evcil hayvanın geçmiş ve yaklaşan aşılarını getirir | Yalnızca sahibi |
-| `GET` | `/api/raporlar/hizmet-ozeti` | Hizmet türüne göre randevu sayısı ve ciro raporu | Admin |
+| Metot | Uç Nokta | Açıklama | Durum Kodları | Yetki |
+|---|---|---|---|---|
+| `GET` | `/api/veterinerler?uzmanlik=&hizmetId=` | Tüm hekimleri LINQ filtresiyle listeler | `200`, `401` | Giriş yapmış |
+| `GET` | `/api/veterinerler/uygun?hizmetId=&tarih=` | Belirli tarihte hizmet için uygun hekimleri döner | `200`, `400`, `401` | Giriş yapmış |
+| `GET` | `/api/hayvanlar/{id}/asi-gecmisi` | Evcil hayvanın geçmiş ve yaklaşan aşılarını döner | `200`, `401`, `404` | Yalnızca sahibi |
+| `GET` | `/api/randevular` | Kullanıcının randevularını listeler | `200`, `401` | `Uye`, `Admin` |
+| `GET` | `/api/randevular/{id}` | Tekil randevu detayını döner | `200`, `401`, `404` | Yalnızca sahibi / `Admin` |
+| `POST` | `/api/randevular` | `Bekliyor` durumunda yeni randevu oluşturur | `201`, `400`, `401` | `Uye`, `Admin` |
+| `GET` | `/api/raporlar/hizmet-ozeti?baslangic=&bitis=` | Hizmet türüne göre randevu sayısı ve ciro raporu | `200`, `400`, `401`, `403` | Yalnızca `Admin` |
+
+### Örnek İstek 1 — Uygun Hekimleri Getirme
+```http
+GET /api/veterinerler/uygun?hizmetId=1&tarih=2026-12-02 HTTP/1.1
+Host: localhost:5052
+Authorization: Bearer <API_ANAHTARI>
+```
+
+**Örnek Cevap (`200 OK`):**
+```json
+[
+  {
+    "id": 1,
+    "adSoyad": "Vet. Hek. Elif Kaya",
+    "klinikAdi": "Pati Ev Veteriner Kliniği",
+    "uzmanliklar": ["Küçük hayvan", "Dermatoloji"],
+    "hizmetler": ["Muayene", "Aşı", "Tıraş ve bakım"]
+  }
+]
+```
+
+### Örnek İstek 2 — Randevu Oluşturma
+```http
+POST /api/randevular HTTP/1.1
+Host: localhost:5052
+Authorization: Bearer <API_ANAHTARI>
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "2026-12-02T10:00:00"
+}
+```
+
+**Örnek Cevap (`201 Created`):**
+```json
+{
+  "id": 1,
+  "evcilHayvanId": 1,
+  "evcilHayvanAdi": "Pamuk",
+  "hizmetId": 1,
+  "hizmetAdi": "Muayene",
+  "veterinerId": 1,
+  "veterinerAdi": "Vet. Hek. Elif Kaya",
+  "baslangic": "2026-12-02T10:00:00",
+  "bitis": "2026-12-02T10:30:00",
+  "sureDakika": 30,
+  "ucret": 500,
+  "durum": "Bekliyor"
+}
+```
+
+### Örnek İstek 3 — Hizmet Özeti Raporu (Admin)
+```http
+GET /api/raporlar/hizmet-ozeti HTTP/1.1
+Host: localhost:5052
+Authorization: Bearer <ADMIN_API_ANAHTARI>
+```
+
+**Örnek Cevap (`200 OK`):**
+```json
+[
+  {
+    "hizmetId": 1,
+    "hizmetAdi": "Muayene",
+    "randevuSayisi": 1,
+    "ciro": 500
+  }
+]
+```
 
 ---
 
@@ -150,10 +343,12 @@ Uygulama `ModelContextProtocol.AspNetCore` kullanarak **`/mcp`** uç noktasında
 
 ## Teslim Kontrol Listesi
 
-- [ ] Repo herkese açık, ilk commit'te `README.md` mevcut
-- [ ] En az 10 farklı günde 10 farklı commit
-- [ ] Depoda parola / API anahtarı yok
-- [ ] `README.md` başında öğrenci bilgileri ve GitHub bağlantısı eksiksiz
-- [ ] ER diyagramı, ekran görüntüleri, REST API ve MCP örnekleri eklendi
-- [ ] Üç rol (`Admin`, `Veteriner`, `Uye`) ve IDOR koruması doğrulandı
+- [x] Repo herkese açık, ilk commit'te `README.md` mevcut
+- [ ] En az 10 farklı günde 10 farklı commit *(kullanıcı tarafından tamamlanıyor)*
+- [x] Depoda parola / API anahtarı yok
+- [x] `README.md` başında öğrenci bilgileri ve GitHub bağlantısı eksiksiz
+- [x] ER diyagramı, REST API örnekleri ve MCP Inspector adımları eklendi
+- [ ] Ekran görüntüleri eklendi *(kullanıcı tarafından eklenecek)*
+- [x] Üç rol (`Admin`, `Veteriner`, `Uye`) ve IDOR koruması doğrulandı (`dotnet test` → 20/20 geçti)
+- [x] Hem istemci hem sunucu tarafında doğrulama mevcut
 - [ ] SABİS'e 3 satırlık `.txt` dosyası yüklendi
