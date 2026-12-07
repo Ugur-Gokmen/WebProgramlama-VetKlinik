@@ -32,7 +32,7 @@ public class CakismaHesabiTests
     {
         Assert.False(RandevuServisi.BloklayanDurum(RandevuDurumu.Reddedildi));
         Assert.False(RandevuServisi.BloklayanDurum(RandevuDurumu.Iptal));
-        Assert.False(RandevuServisi.BloklayanDurum(RandevuDurumu.Tamamlandi));
+        Assert.True(RandevuServisi.BloklayanDurum(RandevuDurumu.Tamamlandi));
         Assert.True(RandevuServisi.BloklayanDurum(RandevuDurumu.Bekliyor));
         Assert.True(RandevuServisi.BloklayanDurum(RandevuDurumu.Onaylandi));
     }

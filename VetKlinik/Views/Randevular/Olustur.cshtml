@@ -38,7 +38,7 @@
                 <span asp-validation-for="Baslangic" class="text-danger"></span>
             </div>
         </div>
-        <button type="button" class="btn btn-outline-success mt-3" id="slotBtn">Uygun saatleri göster</button>
+        <button type="button" class="btn btn-pati-outline mt-3" id="slotBtn">Uygun saatleri göster</button>
         <button class="btn btn-pati mt-3" disabled="@(hayvanYok ? "disabled" : null)">Randevu oluştur</button>
         <a class="btn btn-link mt-3" asp-action="Index">İptal</a>
         <div id="slotlar" class="mt-3 d-flex flex-wrap gap-2"></div>
@@ -64,7 +64,7 @@
                 data.forEach(function (s) {
                     var basSaat = s.baslangic.substring(11, 16);
                     var bitSaat = s.bitis.substring(11, 16);
-                    var btn = $("<button type='button' class='btn btn-sm btn-outline-success'></button>")
+                    var btn = $("<button type='button' class='btn btn-sm btn-pati-outline'></button>")
                         .text(s.veterinerAdi + " · " + basSaat + "-" + bitSaat);
                     btn.on("click", function () {
                         $("#baslangic").val(s.baslangic.substring(0, 16));

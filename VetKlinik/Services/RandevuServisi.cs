@@ -23,7 +23,7 @@ public class RandevuServisi
         => yeniBas < mevcutBit && yeniBit > mevcutBas;
 
     public static bool BloklayanDurum(RandevuDurumu durum)
-        => durum == RandevuDurumu.Bekliyor || durum == RandevuDurumu.Onaylandi;
+        => durum != RandevuDurumu.Reddedildi && durum != RandevuDurumu.Iptal;
 
     public async Task<List<Randevu>> UyeRandevulariAsync(string sahipId)
     {
@@ -99,7 +99,7 @@ public class RandevuServisi
         var gunBas = gun.Date;
         var gunBit = gunBas.AddDays(1);
         var mevcutlar = await _db.Randevular
-            .Where(r => (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+            .Where(r => r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.Iptal
                         && r.Baslangic < gunBit && r.Bitis > gunBas)
             .ToListAsync();
 
@@ -283,14 +283,14 @@ public class RandevuServisi
 
         var hekimCakisiyor = await _db.Randevular.AnyAsync(r =>
             r.VeterinerId == hekim.Id
-            && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+            && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.Iptal
             && baslangic < r.Bitis && bitis > r.Baslangic);
         if (hekimCakisiyor)
             return IslemSonucu.Hata("Hekimin bu saatte başka bir randevusu var (süre çakışması).");
 
         var hayvanCakisiyor = await _db.Randevular.AnyAsync(r =>
             r.EvcilHayvanId == hayvanId
-            && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+            && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.Iptal
             && baslangic < r.Bitis && bitis > r.Baslangic);
         if (hayvanCakisiyor)
             return IslemSonucu.Hata("Bu hayvanın aynı saatte başka bir randevusu var.");

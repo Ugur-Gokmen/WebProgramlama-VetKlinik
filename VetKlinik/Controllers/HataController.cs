@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace VetKlinik.Controllers;
 
+[ApiExplorerSettings(IgnoreApi = true)]
 public class HataController : Controller
 {
     [Route("Hata/Kod")]

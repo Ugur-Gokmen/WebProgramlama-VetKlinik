@@ -7,7 +7,7 @@ using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers;
 
-[Authorize(Roles = "Uye,Admin")]
+[Authorize(Roles = "Uye")]
 public class RandevularController : Controller
 {
     private readonly RandevuServisi _randevular;

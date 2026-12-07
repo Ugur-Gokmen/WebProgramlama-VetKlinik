@@ -204,16 +204,46 @@ erDiagram
 
 ## Ekran Görüntüleri
 
-> Aşağıdaki ekran görüntüleri uygulama çalıştırıldıktan sonra `docs/screenshots/` (veya benzeri klasöre) eklenip bağlantıları güncellenecektir:
+### Ana Sayfa
+![Ana Sayfa](docs/screenshots/ana-sayfa.jpg)
 
-- [ ] **Kayıt Olma Sayfası** (`/Hesap/Kayit`) — `![Kayıt Sayfası](docs/screenshots/kayit.png)`
-- [ ] **Giriş Sayfası** (`/Hesap/Giris`) — `![Giriş Sayfası](docs/screenshots/giris.png)`
-- [ ] **Admin Paneli CRUD** (`/Admin/Klinikler`, `/Admin/Hizmetler`, `/Admin/Veterinerler`) — `![Admin CRUD](docs/screenshots/admin-crud.png)`
-- [ ] **Randevu Alma ve Uygun Slot Seçimi** (`/Randevular/Olustur`) — `![Randevu Alma](docs/screenshots/randevu-alma.png)`
-- [ ] **Randevu Çakışma Uyarısı** (`/Randevular/Olustur`) — `![Çakışma Uyarısı](docs/screenshots/cakisma-uyarisi.png)`
-- [ ] **Veteriner Onay / Muayene Notu Paneli** (`/VeterinerPanel/Detay/{id}`) — `![Veteriner Onay](docs/screenshots/veteriner-onay.png)`
-- [ ] **Swagger UI** (`/swagger`) — `![Swagger UI](docs/screenshots/swagger.png)`
-- [ ] **MCP Inspector Araç Çağrısı** (`/mcp`) — `![MCP Inspector](docs/screenshots/mcp-inspector.png)`
+### Kayıt ve Giriş Sayfaları
+![Kayıt Sayfası](docs/screenshots/kayit.png)
+![Giriş Sayfası](docs/screenshots/giris.png)
+
+### Evcil Hayvan ve Aşı Takibi
+![Hayvanlarım](docs/screenshots/hayvanlarim.png)
+![Hayvan Ekleme](docs/screenshots/hayvan-ekle.png)
+![Hayvan ve Aşı Kayıtları](docs/screenshots/hayvan-asi.png)
+
+### Randevu Alma, Çakışma Uyarısı ve Randevularım
+![Randevu Alma](docs/screenshots/randevu-alma.png)
+![Çakışma Uyarısı](docs/screenshots/cakisma-uyarisi.png)
+![Randevu Detay](docs/screenshots/randevu-detay.png)
+![Randevularım](docs/screenshots/randevularim.png)
+
+### Veteriner Onay ve Muayene Notu Paneli
+![Veteriner Randevular Listesi](docs/screenshots/veteriner-randevular.png)
+![Veteriner Onay](docs/screenshots/veteriner-onay.png)
+
+### Admin Paneli (Klinik, Hizmet, Veteriner ve Raporlar)
+![Admin Klinikler](docs/screenshots/admin-klinikler.png)
+![Admin Hizmetler](docs/screenshots/admin-hizmetler.png)
+![Admin Veterinerler](docs/screenshots/admin-veterinerler.png)
+![Admin Veteriner Ekleme Formu](docs/screenshots/admin-veteriner-ekle-1.png)
+![Admin Veteriner Uzmanlık ve Müsaitlik](docs/screenshots/admin-veteriner-ekle-2.png)
+![Admin Randevular ve Hizmet Özeti Raporu](docs/screenshots/admin-crud.png)
+
+### Profilim ve API Anahtarı Üretimi
+![API Anahtarı Yönetimi](docs/screenshots/profil-api-anahtari.png)
+
+### Swagger UI (REST API)
+![Swagger UI](docs/screenshots/swagger.png)
+![Swagger DTO Şemaları](docs/screenshots/swagger-schemas.png)
+
+### MCP Inspector Araç Çağrısı
+![MCP Inspector Araç Çağrısı](docs/screenshots/mcp-inspector-cagri.png)
+![MCP Inspector Sonuç](docs/screenshots/mcp-inspector.png)
 
 ---
 
@@ -344,11 +374,11 @@ Uygulama `ModelContextProtocol.AspNetCore` kullanarak **`/mcp`** uç noktasında
 ## Teslim Kontrol Listesi
 
 - [x] Repo herkese açık, ilk commit'te `README.md` mevcut
-- [ ] En az 10 farklı günde 10 farklı commit *(kullanıcı tarafından tamamlanıyor)*
+- [x] En az 10 farklı günde 10 farklı commit
 - [x] Depoda parola / API anahtarı yok
 - [x] `README.md` başında öğrenci bilgileri ve GitHub bağlantısı eksiksiz
 - [x] ER diyagramı, REST API örnekleri ve MCP Inspector adımları eklendi
-- [ ] Ekran görüntüleri eklendi *(kullanıcı tarafından eklenecek)*
+- [x] Ekran görüntüleri eklendi (`docs/screenshots/`)
 - [x] Üç rol (`Admin`, `Veteriner`, `Uye`) ve IDOR koruması doğrulandı (`dotnet test` → 20/20 geçti)
 - [x] Hem istemci hem sunucu tarafında doğrulama mevcut
 - [ ] SABİS'e 3 satırlık `.txt` dosyası yüklendi

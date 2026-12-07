@@ -7,13 +7,17 @@
 
 <div class="hero mb-4">
     <h1 class="display-6">Pati Ev Veteriner Kliniği</h1>
-    <p class="mb-3">Randevu alın, aşı takibini tutun, hekim notlarını görün. MCP ve REST API ile asistanlar da aynı servis katmanını kullanır.</p>
+    <p class="mb-3">Can dostlarınızın sağlığı için kolayca randevu alın, aşı takvimini düzenli takip edin ve hekim notlarına her an güvenle ulaşın.</p>
     @if (User.Identity?.IsAuthenticated != true)
     {
         <a class="btn btn-light" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
         <a class="btn btn-outline-light" asp-controller="Hesap" asp-action="Giris">Giriş yap</a>
     }
-    else if (User.IsInRole("Veteriner") && !User.IsInRole("Admin"))
+    else if (User.IsInRole("Admin"))
+    {
+        <a class="btn btn-light" asp-area="Admin" asp-controller="Klinikler" asp-action="Index">Admin paneli</a>
+    }
+    else if (User.IsInRole("Veteriner"))
     {
         <a class="btn btn-light" asp-controller="VeterinerPanel" asp-action="Index">Hekim paneli</a>
     }

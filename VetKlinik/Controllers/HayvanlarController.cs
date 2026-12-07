@@ -7,7 +7,7 @@ using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers;
 
-[Authorize(Roles = "Uye,Admin")]
+[Authorize(Roles = "Uye")]
 public class HayvanlarController : Controller
 {
     private readonly HayvanServisi _hayvanlar;

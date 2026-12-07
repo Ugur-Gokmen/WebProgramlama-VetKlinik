@@ -1,21 +1,26 @@
 :root {
-  --pati-yesil: #1f6f5b;
+  --pati-turuncu: #e86a17;
+  --pati-turuncu-koyu: #cc580c;
   --pati-krem: #f6f1e7;
 }
 
 html { font-size: 16px; }
 body {
   background: var(--pati-krem);
-  margin-bottom: 70px;
-  color: #243028;
+  color: #2c241d;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-.navbar { background: var(--pati-yesil); }
-.navbar-brand, .nav-link { color: #fff !important; }
-.footer { position: absolute; bottom: 0; width: 100%; }
+.navbar { background: var(--pati-turuncu); }
+.navbar .navbar-brand, .navbar .nav-link { color: #fff !important; }
+.nav-pills .nav-link { color: var(--pati-turuncu-koyu); font-weight: 500; }
+.nav-pills .nav-link.active, .nav-pills .nav-link:hover { background: var(--pati-turuncu); color: #fff; }
+.footer { margin-top: auto; width: 100%; }
 
 .hero {
-  background: linear-gradient(135deg, #1f6f5b, #3d8b74);
+  background: linear-gradient(135deg, #e86a17, #f58a2c);
   color: #fff;
   border-radius: 1rem;
   padding: 2.5rem;
@@ -25,8 +30,19 @@ body {
   background: #fff;
   border: none;
   border-radius: 0.9rem;
-  box-shadow: 0 8px 24px rgba(31, 111, 91, 0.08);
+  box-shadow: 0 8px 24px rgba(232, 106, 23, 0.12);
 }
 
-.btn-pati { background: var(--pati-yesil); color: #fff; }
-.btn-pati:hover { background: #165546; color: #fff; }
+.btn-pati { background: var(--pati-turuncu); color: #fff; }
+.btn-pati:hover { background: var(--pati-turuncu-koyu); color: #fff; }
+
+.btn-pati-outline {
+  color: var(--pati-turuncu-koyu);
+  border-color: var(--pati-turuncu);
+  background: transparent;
+}
+.btn-pati-outline:hover, .btn-pati-outline.active {
+  background: var(--pati-turuncu);
+  border-color: var(--pati-turuncu);
+  color: #fff;
+}

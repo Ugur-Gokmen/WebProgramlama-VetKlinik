@@ -95,6 +95,10 @@ builder.Services.AddSwaggerGen(secenek =>
         Title = "Pati Ev Veteriner API",
         Version = "v1"
     });
+    // Yalnızca /api uçlarını Swagger'a dahil et (MVC sayfalarını hariç tut).
+    secenek.DocInclusionPredicate((_, apiDesc) =>
+        apiDesc.RelativePath != null &&
+        apiDesc.RelativePath.StartsWith("api/", StringComparison.OrdinalIgnoreCase));
     secenek.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Description = "Profilim sayfasında üretilen API anahtarı. Örnek: Bearer abc123",
